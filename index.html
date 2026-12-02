@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مقایسه قفسه با Gemini</title>
+<style>
+:root{--bg:#eef1ef;--sf:#fff;--ln:#d5dcd8;--fg:#16201c;--mu:#5b6a63;--ac:#0d6b62;--acf:#fff;--soft:#dcefec;
+--good:#17803d;--warn:#a85a00;--bad:#b3261e;--gb:#dff3e4;--wb:#fbe9cf;--bb:#fadcd9}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--sf:#18211e;--ln:#2a3732;--fg:#e8efec;--mu:#93a39b;--ac:#4cc3b5;--acf:#05201c;--soft:#16322e;
+--good:#5fd08a;--warn:#f0a443;--bad:#ff8a80;--gb:#17301f;--wb:#392a10;--bb:#3b1a17}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 system-ui,Tahoma,sans-serif;padding:16px 14px 48px}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0}p{margin:0}
+.sub{color:var(--mu)}
+section{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--sf);color:var(--fg);border-radius:8px;padding:8px 14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text],input[type=password],select,input[type=number]{font:inherit;border:1px solid var(--ln);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px;min-width:0}
+.pic{width:100%;max-height:55vh;object-fit:contain;background:var(--bg);border-radius:8px;border:1px solid var(--ln)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{position:relative;border:1px solid var(--ln);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px}
+.item img{width:100%;height:90px;object-fit:contain;background:var(--bg);border-radius:6px}
+.item input{width:100%}
+.item button{min-height:32px;padding:2px 8px;font-size:.85rem}
+.badge{position:absolute;top:2px;right:2px;background:var(--ac);color:var(--acf);border-radius:99px;font-size:.75rem;min-width:22px;text-align:center;font-weight:700}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.85rem}
+.g{background:var(--gb);color:var(--good)}.w{background:var(--wb);color:var(--warn)}.b{background:var(--bb);color:var(--bad)}.n{background:var(--soft);color:var(--ac)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sum div{border-radius:8px;padding:8px 4px;font-size:.85rem}.sum b{display:block;font-size:1.5rem;line-height:1.2}
+.res{display:flex;flex-direction:column;gap:8px}
+.r{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:6px}
+.r img{width:56px;height:56px;object-fit:contain;background:var(--bg);border-radius:6px;flex:none}
+.r .t{min-width:0;flex:1}.r small{display:block;color:var(--mu);line-height:1.5}
+.stage{position:relative;width:100%;margin:0 auto;background:var(--bg);border-radius:8px;overflow:hidden;border:1px solid var(--ln)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.bx{position:absolute;border:2px solid;border-radius:3px;pointer-events:none}
+.bx span{position:absolute;top:-1.6em;right:0;font-size:.7rem;padding:0 4px;border-radius:3px;color:#fff;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button[aria-pressed=true]{background:var(--soft);border-color:var(--ac);color:var(--ac);font-weight:700}
+.msg{padding:10px 12px;border-radius:8px;background:var(--wb);color:var(--warn)}.msg.err{background:var(--bb);color:var(--bad)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+[hidden]{display:none!important}
+details summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div><h1>مقایسه قفسه با Gemini</h1>
+<p class="sub">عکس اول قفسه را بدهید تا کالاها با نام، تعداد و کادر ثبت شوند. بعد عکس تازه را بدهید تا کم‌شده، جابه‌جا و تازه معلوم شود.</p></div>
+
+<section id="sk">
+<details id="setd"><summary>تنظیمات Gemini (کلید API)</summary>
+<div class="row" style="margin-top:10px">
+<input id="key" type="password" placeholder="کلید API را اینجا بچسبانید" autocomplete="off" style="flex:1;min-width:200px;direction:ltr">
+<button id="bSaveKey" class="pri">ذخیره</button>
+</div>
+<p class="sub" style="margin-top:8px">کلید رایگان را از aistudio.google.com/apikey بگیرید. کلید فقط در همین مرورگر روی گوشی ذخیره می‌شود و فقط به Google فرستاده می‌شود.</p>
+<div class="row" style="margin-top:8px">
+<select id="model" style="direction:ltr;flex:1;min-width:200px"></select>
+<button id="bModels">دریافت فهرست مدل‌ها</button>
+</div>
+<div id="setMsg" class="sub" style="margin-top:6px"></div>
+</details>
+<div id="keyWarn" class="msg" hidden>اول کلید API را در «تنظیمات Gemini» وارد کنید.</div>
+</section>
+
+<section>
+<details id="libd"><summary>دانش‌نامهٔ کالاها (آموخته‌ها) <span id="libN" class="chip n">۰</span></summary>
+<p class="sub" style="margin-top:8px">هر نامی که اینجا ذخیره کنید، دفعهٔ بعد Gemini همان کالا را با همین نام می‌شناسد. اسم را اصلاح کنید، عکس‌های تازه اضافه شود، یا حذف کنید. آموخته‌ها در همین مرورگر می‌مانند. از «خروجی پشتیبان» یک نسخه نگه دارید.</p>
+<div class="row" style="margin-top:8px"><button id="bLearnAll">ذخیرهٔ کالاهای فهرست فعلی</button><button id="bExp">خروجی پشتیبان</button><label class="btn" for="fImp">وارد کردن پشتیبان</label><input id="fImp" type="file" accept=".json,application/json"><button id="bLibClr">پاک کردن همه</button></div>
+<div id="libMsg" class="sub" style="margin-top:6px"></div>
+<div id="lib" class="grid" style="margin-top:10px"></div>
+</details>
+</section>
+
+<section>
+<div class="row" style="justify-content:space-between"><h2>۱. عکس مرجع</h2><span id="refN" class="chip n" hidden></span></div>
+<label class="btn pri" for="fRef">انتخاب عکس قفسه</label>
+<input id="fRef" type="file" accept="image/*">
+<img id="refPic" class="pic" alt="" hidden>
+<div class="row"><button id="bDet" class="pri" disabled>شناسایی کالاها</button><button id="bStop1" hidden>توقف</button><button id="bReset" hidden>پاک کردن مرجع</button></div>
+<div id="busy1" class="sub" hidden></div><div id="err1" class="msg err" hidden></div>
+<div class="stage" id="refStage" hidden><img id="refStageImg" alt=""><div id="refBoxes"></div></div>
+<div id="items" class="grid"></div>
+<p id="hint1" class="sub" hidden>نام و تعداد را اصلاح کنید و کالای اضافی را «حذف» کنید.</p>
+</section>
+
+<section id="s2" hidden>
+<h2>۲. عکس جدید</h2>
+<label class="btn pri" for="fNew">انتخاب عکس جدید</label>
+<input id="fNew" type="file" accept="image/*">
+<img id="newPic" class="pic" alt="" hidden>
+<div class="row"><button id="bCmp" class="pri" disabled>مقایسه با مرجع</button><button id="bStop2" hidden>توقف</button></div>
+<div id="busy2" class="sub" hidden></div><div id="err2" class="msg err" hidden></div>
+</section>
+
+<section id="s3" hidden>
+<h2>۳. نتیجه</h2>
+<div class="sum" id="sum"></div><p id="tot" class="sub"></p>
+<div class="res" id="res"></div>
+<div class="row"><button id="bCopy">کپی نتیجه (JSON)</button><button id="bNext">این عکس را مبنای بعدی کن</button></div>
+</section>
+
+<section id="s4" hidden>
+<h2>مقایسهٔ تصویری</h2>
+<div class="seg" id="modes"><button data-m="ref" aria-pressed="false">قبل</button><button data-m="new" aria-pressed="false">بعد</button><button data-m="sl" aria-pressed="true">اسلایدر</button></div>
+<div class="stage" id="stage"><img id="iA" alt=""><img id="iB" alt=""><div id="boxes"></div></div>
+<input id="sl" type="range" min="0" max="100" value="50" aria-label="اسلایدر">
+<p class="sub" id="note"></p>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={key:store.get('gk',''),model:store.get('gm','gemini-2.5-flash'),ref:null,nw:null,items:[],cmp:null,ctl:null,mode:'sl'};
+const DEF_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash'];
+
+/* ---- images ---- */
+async function prep(file){
+  let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(file)}
+  const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.85);
+  return {canvas:c,url,b64:url.split(',')[1]};
+}
+function okBox(b){return Array.isArray(b)&&b.length===4&&b.every(n=>typeof n==='number'&&isFinite(n))}
+function norm(b){let [y0,x0,y1,x1]=b.map(n=>Math.max(0,Math.min(1000,n)));if(y1<y0)[y0,y1]=[y1,y0];if(x1<x0)[x0,x1]=[x1,x0];return [y0,x0,y1,x1]}
+function crop(c,box,max=200){
+  const [y0,x0,y1,x1]=box,W=c.width,H=c.height,px=.012*W,py=.012*H;
+  const sx=Math.max(0,x0/1000*W-px),sy=Math.max(0,y0/1000*H-py);
+  const sw=Math.max(8,Math.min(W-sx,(x1-x0)/1000*W+2*px)),sh=Math.max(8,Math.min(H-sy,(y1-y0)/1000*H+2*py));
+  const k=Math.min(1,max/Math.max(sw,sh));
+  const t=document.createElement('canvas');t.width=Math.max(1,Math.round(sw*k));t.height=Math.max(1,Math.round(sh*k));
+  t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,t.width,t.height);
+  return t.toDataURL('image/jpeg',.8);
+}
+function loadCanvas(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);res(c)};i.onerror=rej;i.src=url})}
+
+/* ---- Gemini ---- */
+function gerr(code,msg){return {code,message:msg}}
+async function gemini(prompt,imgs,signal){
+  if(!S.key)throw gerr('nokey','');
+  const parts=[{text:prompt}];
+  for(const b of imgs)parts.push({inline_data:{mime_type:'image/jpeg',data:b}});
+  let r;
+  try{
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model)+':generateContent',{
+      method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0,responseMimeType:'application/json'}})});
+  }catch(e){if(e&&e.name==='AbortError')throw gerr('cancelled','');throw gerr('net','')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){
+    const m=(j&&j.error&&j.error.message)||'';
+    if(r.status===429)throw gerr('quota','');
+    if(r.status===400&&/API key/i.test(m))throw gerr('badkey','');
+    if(r.status===403)throw gerr('badkey',m);
+    if(r.status===404)throw gerr('model','');
+    throw gerr('http',m||('HTTP '+r.status));
+  }
+  const c=j&&j.candidates&&j.candidates[0];
+  const txt=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
+  if(!txt)throw gerr('empty',(j&&j.promptFeedback&&j.promptFeedback.blockReason)||'');
+  return parseJson(txt);
+}
+function parseJson(t){
+  t=t.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  try{return JSON.parse(t)}catch(e){}
+  const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));
+  if(a>=0&&z>a){try{return JSON.parse(t.slice(a,z+1))}catch(e){}}
+  throw gerr('json','');
+}
+const ERRT={
+  nokey:'اول کلید API را در «تنظیمات Gemini» وارد کنید.',
+  badkey:'کلید API معتبر نیست یا اجازه ندارد. کلید را دوباره بگیرید و ذخیره کنید.',
+  quota:'سهمیهٔ رایگان Gemini پر شده (در دقیقه یا در روز). کمی صبر کنید و دوباره بزنید، یا مدل «flash-lite» را امتحان کنید.',
+  model:'این مدل پیدا نشد. از تنظیمات «دریافت فهرست مدل‌ها» را بزنید و مدل دیگری انتخاب کنید.',
+  net:'اتصال به Google برقرار نشد. اینترنت یا فیلتر را بررسی کنید.',
+  json:'جواب Gemini قابل خواندن نبود. دوباره بزنید.',
+  empty:'Gemini جوابی نداد (شاید عکس مسدود شد). عکس دیگری امتحان کنید.'
+};
+const errText=e=>ERRT[e.code]||('خطا: '+(e.message||'نامشخص'));
+
+/* ---- prompts ---- */
+const P_DET=`This is a photo of a retail shelf or a pile of goods (a shop in Iran; labels are mostly Persian). Find EVERY distinct product visible, wherever it is placed. Treat each package or each tight group of identical packages as one entry, but keep look-alike products as separate entries and tell them apart by label text, brand, colors and size. For each product give:
+- "name": a short Persian name as printed on the package (type + brand + size if readable). If unreadable, describe it briefly in Persian.
+- "count": how many identical packages of that product are visible (integer >= 1). One entry per product type with its box around the whole group, unless the copies are far apart; then give separate entries.
+- "box_2d": [ymin, xmin, ymax, xmax] tight box, integers normalized to 0-1000 over the image.
+Order: top to bottom, right to left. Reply with only a JSON array like [{"name":"...","count":3,"box_2d":[100,50,250,160]}].`;
+function pCmp(){
+  const list=S.items.map(i=>i.id+'. '+i.name+' (reference count: '+i.n+')').join('\n');
+  return `Two photos of the same retail shelf are attached. Image 1 is the REFERENCE (before). Image 2 is the NEW photo (after). Framing, zoom or angle may differ.
+Products in the reference, numbered:
+${list}
+
+Decide for each numbered product whether it is in the new photo. Recognize each product by the product itself (label text, brand, shape, colors), never just by position; look-alike products are different products. Then list anything in the new photo that is not one of the numbered products.
+Reply with only this JSON:
+{"items":[{"id":1,"status":"present"|"moved"|"missing","count":number of packages visible in the NEW photo (0 if missing),"box_2d":[ymin,xmin,ymax,xmax] or null,"note":"short Persian note"}],
+"added":[{"name":"Persian name","count":number,"box_2d":[ymin,xmin,ymax,xmax],"replaces_id":number or null,"note":"short Persian note"}]}
+Rules: "present" = same product in about the same place relative to its neighbors. "moved" = found but clearly elsewhere (say where in the note, in Persian). "missing" = not visible (box_2d null). box_2d is for the NEW photo, normalized 0-1000. If a new product sits where a missing one was, put the missing id in replaces_id. Count carefully, package by package, so shortages and surpluses are exact. Include every numbered id exactly once. Notes in Persian, at most 12 words.`;
+}
+
+/* ---- learned library ---- */
+let LIB=[];try{LIB=JSON.parse(store.get('shelf_g_lib','[]'));if(!Array.isArray(LIB))LIB=[]}catch(e){LIB=[]}
+LIB=LIB.filter(x=>x&&x.name&&Array.isArray(x.thumbs)&&x.thumbs.length);
+function saveLib(){
+  for(let i=0;i<30;i++){try{localStorage.setItem('shelf_g_lib',JSON.stringify(LIB));return true}catch(e){if(LIB.length<2)break;LIB.shift()}}
+  return false;
+}
+function learn(name,canvas,box){
+  name=(name||'').trim();if(!name||!canvas||!box)return;
+  const t=crop(canvas,box,130);
+  let i=LIB.findIndex(x=>x.name===name),e;
+  if(i>=0){e=LIB.splice(i,1)[0];e.thumbs.push(t);if(e.thumbs.length>3)e.thumbs=e.thumbs.slice(-3)}
+  else e={name,thumbs:[t]};
+  LIB.push(e);if(LIB.length>150)LIB=LIB.slice(-150);
+  saveLib();renderLib();
+}
+function renderLib(){
+  $('#libN').textContent=fa(LIB.length);
+  $('#lib').innerHTML=LIB.map((e,i)=>`<div class="item"><img src="${e.thumbs[e.thumbs.length-1]}" alt=""><input type="text" data-ln="${i}" value="${esc(e.name)}" aria-label="نام"><span class="sub" style="font-size:.8rem">${fa(e.thumbs.length)} عکس</span><button data-ld="${i}">حذف</button></div>`).reverse().join('');
+}
+async function catalog(){
+  const L=LIB.slice(-42);if(!L.length)return null;
+  const cols=6,cell=150,rows=Math.ceil(L.length/cols);
+  const c=document.createElement('canvas');c.width=cols*cell;c.height=rows*cell;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  await Promise.all(L.map((e,i)=>new Promise(res=>{
+    const im=new Image();im.onload=()=>{
+      const cx=(i%cols)*cell,cy=Math.floor(i/cols)*cell,k=Math.min((cell-8)/im.width,(cell-8)/im.height);
+      x.drawImage(im,cx+4+((cell-8)-im.width*k)/2,cy+4+((cell-8)-im.height*k)/2,im.width*k,im.height*k);
+      x.fillStyle='#d00';x.fillRect(cx,cy,26,22);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(String(i+1),cx+4,cy+17);
+      x.strokeStyle='#999';x.strokeRect(cx,cy,cell,cell);res()};
+    im.onerror=res;im.src=e.thumbs[e.thumbs.length-1]})));
+  return {b64:c.toDataURL('image/jpeg',.85).split(',')[1],names:L.map((e,i)=>(i+1)+'. '+e.name)};
+}
+const catText=(n,cat)=>`\n\nImage ${n} is a catalog of products this shop owner already taught you, tiles numbered left to right, top to bottom:\n${cat.names.join('\n')}\nIf a product is the same product as a catalog tile, use exactly that catalog name.`;
+
+/* ---- UI helpers ---- */
+function busy(n,on,t){$('#busy'+n).hidden=!on;$('#bStop'+n).hidden=!on;if(t)$('#busy'+n).textContent=t;render()}
+function showErr(n,t){const e=$('#err'+n);e.hidden=!t;e.textContent=t||''}
+function save(){store.set('shelf_g_ref',JSON.stringify({img:S.ref&&S.ref.url,items:S.items.map(i=>({id:i.id,name:i.name,n:i.n,box:i.box}))}))}
+async function restore(){
+  try{
+    const d=JSON.parse(store.get('shelf_g_ref','null'));
+    if(!d||!d.img)return;
+    const c=await loadCanvas(d.img);
+    S.ref={canvas:c,url:d.img,b64:d.img.split(',')[1]};
+    S.items=(d.items||[]).filter(i=>okBox(i.box)).map(i=>({id:i.id,name:i.name,n:i.n||1,box:i.box,thumb:crop(c,i.box)}));
+  }catch(e){}
+}
+
+/* ---- actions ---- */
+async function detect(){
+  if(!S.ref)return;
+  if(!S.key){showErr(1,ERRT.nokey);$('#setd').open=true;return}
+  showErr(1,'');S.ctl=new AbortController();busy(1,true,'Gemini در حال شناسایی کالاهاست. چند ثانیه صبر کنید...');
+  try{
+    const cat=await catalog();
+    const arr=await gemini(cat?P_DET+catText(2,cat):P_DET,cat?[S.ref.b64,cat.b64]:[S.ref.b64],S.ctl.signal);
+    const list=(Array.isArray(arr)?arr:(arr&&arr.items)||[]).filter(x=>x&&okBox(x.box_2d));
+    if(!list.length)throw gerr('json','');
+    S.items=list.map((x,i)=>{const box=norm(x.box_2d);return {id:i+1,name:String(x.name||'کالا '+(i+1)),n:Math.max(1,Math.round(+x.count)||1),box,thumb:crop(S.ref.canvas,box)}});
+    S.cmp=null;save();
+  }catch(e){if(e.code!=='cancelled')showErr(1,errText(e))}
+  finally{busy(1,false)}
+}
+async function compare(){
+  if(!S.ref||!S.nw||!S.items.length)return;
+  if(!S.key){showErr(2,ERRT.nokey);$('#setd').open=true;return}
+  showErr(2,'');S.ctl=new AbortController();busy(2,true,'Gemini در حال مقایسهٔ دو عکس است...');
+  try{
+    const cat=await catalog();
+    const r=await gemini(cat?pCmp()+catText(3,cat):pCmp(),cat?[S.ref.b64,S.nw.b64,cat.b64]:[S.ref.b64,S.nw.b64],S.ctl.signal);
+    if(!r||!Array.isArray(r.items))throw gerr('json','');
+    const m={};
+    for(const x of r.items){if(x&&x.id!=null)m[x.id]={cnt:isFinite(+x.count)?Math.max(0,Math.round(+x.count)):null,status:['present','moved','missing'].includes(x.status)?x.status:'missing',box:okBox(x.box_2d)?norm(x.box_2d):null,note:String(x.note||'')}}
+    for(const it of S.items)if(!m[it.id])m[it.id]={cnt:0,status:'missing',box:null,note:'در جواب نیامد'};
+    const added=(Array.isArray(r.added)?r.added:[]).filter(a=>a&&okBox(a.box_2d)).map(a=>({cnt:Math.max(1,Math.round(+a.count)||1),name:String(a.name||'کالای ناشناس'),box:norm(a.box_2d),rep:a.replaces_id==null?null:Number(a.replaces_id),note:String(a.note||'')}));
+    for(const a of added)a.thumb=crop(S.nw.canvas,a.box);
+    for(const it of S.items){const c=m[it.id];it.nthumb=c.box?crop(S.nw.canvas,c.box):''}
+    S.cmp={m,added};
+    render();$('#s3').scrollIntoView({behavior:'smooth'});
+  }catch(e){if(e.code!=='cancelled')showErr(2,errText(e))}
+  finally{busy(2,false)}
+}
+
+/* ---- render ---- */
+function statusOf(it){
+  const c=S.cmp.m[it.id],rep=S.cmp.added.find(a=>a.rep===it.id);
+  if(c.status==='present')return {k:'present',l:'سر جاش',c:'g'};
+  if(c.status==='moved')return {k:'moved',l:'جابه‌جا شده',c:'w'};
+  return rep?{k:'replaced',l:'جایگزین شده',c:'b',rep}:{k:'missing',l:'کم شده',c:'b'};
+}
+function diffOf(it){const c=S.cmp.m[it.id];let n=c.cnt;if(n==null)n=c.status==='missing'?0:it.n;return {n,d:n-it.n}}
+function boxEl(b,color,label){const [y0,x0,y1,x1]=b;return `<div class="bx" style="border-color:${color};background:${color}22;top:${y0/10}%;left:${x0/10}%;width:${(x1-x0)/10}%;height:${(y1-y0)/10}%"><span style="background:${color}">${esc(label)}</span></div>`}
+function setStage(el,c,vh=70){el.style.aspectRatio=c.width+'/'+c.height;el.style.maxWidth=Math.round(vh*c.width/c.height)+'vh'}
+function render(){
+  const has=S.items.length>0,b1=!$('#busy1').hidden,b2=!$('#busy2').hidden;
+  $('#keyWarn').hidden=!!S.key;
+  if(S.ref){$('#refPic').src=S.ref.url;$('#refPic').hidden=false}else $('#refPic').hidden=true;
+  $('#bDet').disabled=!S.ref||b1;$('#bDet').textContent=has?'شناسایی دوباره':'شناسایی کالاها';
+  $('#bReset').hidden=!S.ref;$('#refN').hidden=!has;$('#refN').textContent=fa(S.items.length)+' کالا';$('#hint1').hidden=!has;
+  $('#items').innerHTML=S.items.map(i=>`<div class="item"><span class="badge">${fa(i.id)}</span><img src="${i.thumb}" alt=""><input type="text" data-id="${i.id}" value="${esc(i.name)}" aria-label="نام"><input type="number" min="1" data-n="${i.id}" value="${i.n}" aria-label="تعداد"><button data-del="${i.id}">حذف</button></div>`).join('');
+  $('#refStage').hidden=!has;
+  if(has&&S.ref){setStage($('#refStage'),S.ref.canvas);$('#refStageImg').src=S.ref.url;$('#refBoxes').innerHTML=S.items.map(i=>boxEl(i.box,'#0d6b62',fa(i.id))).join('')}
+  $('#s2').hidden=!has;
+  if(S.nw){$('#newPic').src=S.nw.url;$('#newPic').hidden=false}else $('#newPic').hidden=true;
+  $('#bCmp').disabled=!S.nw||!has||b2;
+  $('#s3').hidden=!S.cmp;$('#s4').hidden=!S.cmp;
+  if(S.cmp){result();viewer()}
+}
+function result(){
+  const cnt={g:0,w:0,b:0};let lack=0,more=0;
+  for(const it of S.items){const s=statusOf(it);cnt[s.k==='present'?'g':s.k==='moved'?'w':'b']++;const d=diffOf(it).d;if(d<0)lack-=d;else more+=d}
+  const addN=S.cmp.added.reduce((a,x)=>a+x.cnt,0);
+  $('#tot').textContent=`جمع: ${fa(lack)} عدد کم، ${fa(more)} عدد زیادتر از مرجع، ${fa(addN)} عدد کالای تازه.`;
+  $('#sum').innerHTML=`<div class="g"><b>${fa(cnt.g)}</b>سر جاش</div><div class="w"><b>${fa(cnt.w)}</b>جابه‌جا</div><div class="b"><b>${fa(cnt.b)}</b>کم‌شده</div><div class="n"><b>${fa(S.cmp.added.length)}</b>تازه</div>`;
+  const ord={replaced:0,missing:1,moved:2,present:3};
+  const rows=[...S.items].sort((a,b)=>ord[statusOf(a).k]-ord[statusOf(b).k]).map(it=>{
+    const s=statusOf(it),c=S.cmp.m[it.id],df=diffOf(it);
+    const dc=df.d<0?`<span class="chip b">${fa(-df.d)} عدد کم</span>`:df.d>0?`<span class="chip n">${fa(df.d)} عدد زیاد</span>`:'';
+    const pair=`<img src="${it.thumb}" alt="قبل">${it.nthumb?`<img src="${it.nthumb}" alt="بعد">`:''}`;
+    return `<div class="r">${pair}<div class="t"><b>${esc(it.name)}</b> <span class="chip ${s.c}">${s.l}</span><small>مرجع ${fa(it.n)} ← جدید ${fa(df.n)} ${dc}<br>${s.rep?'به‌جایش: '+esc(s.rep.name):esc(c.note)}</small></div></div>`}).join('');
+  const add=S.cmp.added.map((a,i)=>`<div class="r"><img src="${a.thumb}" alt=""><div class="t"><b>${esc(a.name)}</b> <span class="chip n">${a.rep?'جایگزین':'تازه'} ×${fa(a.cnt)}</span><small>${esc(a.note)}</small><div class="row" style="margin-top:4px"><input type="text" data-an="${i}" value="${esc(a.name)}" style="flex:1;min-width:120px"><button data-al="${i}">یادگیری</button></div></div></div>`).join('');
+  $('#res').innerHTML=rows+add;
+}
+function viewer(){
+  const st=$('#stage'),A=$('#iA'),B=$('#iB'),m=S.mode;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#sl').hidden=m!=='sl';
+  setStage(st,m==='new'?S.nw.canvas:S.ref.canvas);
+  A.src=S.ref.url;B.src=S.nw.url;
+  A.hidden=m==='new';B.hidden=m==='ref';
+  let h='';
+  if(m==='ref')for(const it of S.items){const s=statusOf(it);if(s.k==='missing'||s.k==='replaced')h+=boxEl(it.box,'#b3261e',it.name);else if(s.k==='moved')h+=boxEl(it.box,'#a85a00',it.name)}
+  if(m==='new'){for(const it of S.items){const s=statusOf(it),c=S.cmp.m[it.id];if(s.k==='moved'&&c.box)h+=boxEl(c.box,'#a85a00',it.name)}for(const a of S.cmp.added)h+=boxEl(a.box,'#17803d',a.name)}
+  $('#boxes').innerHTML=h;
+  slide();
+  $('#note').textContent=m==='ref'?'قرمز: کم‌شده یا جایگزین‌شده. نارنجی: جابه‌جا شده.':m==='new'?'نارنجی: جابه‌جا شده. سبز: تازه.':'نوار را بکشید تا بین قبل (راست) و بعد (چپ) جابه‌جا شود.';
+}
+function slide(){
+  const B=$('#iB');
+  if(S.mode==='sl'){const v=+$('#sl').value;B.style.clipPath=`inset(0 ${100-v}% 0 0)`}
+  else B.style.clipPath='none';
+}
+
+/* ---- events ---- */
+$('#bSaveKey').onclick=()=>{S.key=$('#key').value.trim()||S.key;if($('#key').value.trim())store.set('gk',S.key);$('#key').value='';$('#setMsg').textContent=S.key?'کلید ذخیره شد.':'';render()};
+$('#model').onchange=e=>{S.model=e.target.value;store.set('gm',S.model)};
+function fillModels(list){
+  const sel=$('#model');const all=[...new Set([S.model,...list])];
+  sel.innerHTML=all.map(x=>`<option value="${esc(x)}"${x===S.model?' selected':''}>${esc(x)}</option>`).join('');
+}
+$('#bModels').onclick=async()=>{
+  if(!S.key){$('#setMsg').textContent=ERRT.nokey;return}
+  $('#setMsg').textContent='در حال دریافت...';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':S.key}});
+    const j=await r.json();if(!r.ok)throw 0;
+    const L=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(x.name)).map(x=>x.name.replace(/^models\//,''));
+    const flash=L.filter(x=>/flash/.test(x)&&!/(image|tts|live|audio|thinking-exp)/.test(x));
+    fillModels([...flash,...L.filter(x=>!flash.includes(x))]);
+    $('#setMsg').textContent=fa(L.length)+' مدل پیدا شد. مدل «flash» برای سهمیهٔ رایگان مناسب‌تر است.';
+  }catch(e){$('#setMsg').textContent='دریافت فهرست انجام نشد. کلید یا اینترنت را بررسی کنید.'}
+};
+$('#fRef').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;showErr(1,'');
+  try{S.ref=await prep(f);S.items=[];S.cmp=null;S.nw=null;save();render()}catch(x){showErr(1,'این فایل عکس معتبر نیست.')}
+};
+$('#fNew').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;showErr(2,'');
+  try{S.nw=await prep(f);S.cmp=null;render()}catch(x){showErr(2,'این فایل عکس معتبر نیست.')}
+};
+$('#bDet').onclick=detect;$('#bCmp').onclick=compare;
+$('#bStop1').onclick=$('#bStop2').onclick=()=>S.ctl&&S.ctl.abort();
+$('#bReset').onclick=()=>{S.ref=null;S.items=[];S.cmp=null;S.nw=null;store.del('shelf_g_ref');render()};
+$('#items').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.n){const it=S.items.find(i=>i.id==t.dataset.n);if(it){it.n=Math.max(1,Math.round(+t.value)||1);save()}}
+  else if(t.dataset.id){const it=S.items.find(i=>i.id==t.dataset.id);if(it){it.name=t.value;save()}}
+});
+$('#items').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;S.items=S.items.filter(i=>i.id!=id);S.cmp=null;save();render()});
+$('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;S.mode=m;viewer()});
+$('#sl').addEventListener('input',slide);
+$('#bCopy').onclick=async()=>{
+  const out={items:S.items.map(it=>{const s=statusOf(it),d=diffOf(it);return {name:it.name,status:s.k,reference_count:it.n,new_count:d.n,note:S.cmp.m[it.id].note}}),added:S.cmp.added.map(a=>({name:a.name,count:a.cnt,note:a.note}))};
+  try{await navigator.clipboard.writeText(JSON.stringify(out,null,2));$('#bCopy').textContent='کپی شد'}catch(e){$('#bCopy').textContent='کپی نشد'}
+};
+$('#items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id||!S.ref)return;const it=S.items.find(i=>i.id==id);if(it)learn(it.name,S.ref.canvas,it.box)});
+$('#bLearnAll').onclick=()=>{if(!S.ref||!S.items.length){$('#libMsg').textContent='اول عکس مرجع را شناسایی کنید.';return}S.items.forEach(it=>learn(it.name,S.ref.canvas,it.box));$('#libMsg').textContent=fa(S.items.length)+' کالا ذخیره یا به‌روز شد.'};
+$('#lib').addEventListener('change',e=>{const i=e.target.dataset.ln;if(i==null)return;const v=e.target.value.trim();if(!v)return renderLib();const ent=LIB[+i];const dup=LIB.findIndex((x,j)=>j!==+i&&x.name===v);if(dup>=0){LIB[dup].thumbs=[...LIB[dup].thumbs,...ent.thumbs].slice(-3);LIB.splice(+i,1)}else ent.name=v;saveLib();renderLib()});
+$('#lib').addEventListener('click',e=>{const i=e.target.dataset.ld;if(i==null)return;LIB.splice(+i,1);saveLib();renderLib()});
+$('#bLibClr').onclick=()=>{if(!LIB.length)return;if(confirm('همهٔ آموخته‌ها پاک شود؟')){LIB=[];saveLib();renderLib()}};
+$('#bExp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({v:1,lib:LIB})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='shelf-learned.json';document.body.appendChild(a);a.click();a.remove();
+  $('#libMsg').textContent='فایل پشتیبان ساخته شد.';
+};
+$('#fImp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());const L=(d.lib||[]).filter(x=>x&&x.name&&Array.isArray(x.thumbs)&&x.thumbs.length);
+    for(const x of L){const i=LIB.findIndex(y=>y.name===x.name);if(i>=0){const m=LIB.splice(i,1)[0];m.thumbs=[...m.thumbs,...x.thumbs].slice(-3);LIB.push(m)}else LIB.push({name:String(x.name),thumbs:x.thumbs.slice(-3)})}
+    LIB=LIB.slice(-150);saveLib();renderLib();$('#libMsg').textContent=fa(L.length)+' کالا وارد شد.';
+  }catch(x){$('#libMsg').textContent='این فایل پشتیبان معتبر نیست.'}
+};
+$('#res').addEventListener('click',e=>{
+  const i=e.target.dataset.al;if(i==null||!S.cmp||!S.nw)return;
+  const a=S.cmp.added[+i],inp=document.querySelector('[data-an="'+i+'"]');if(!a||!inp)return;
+  const v=inp.value.trim();if(!v)return;a.name=v;learn(v,S.nw.canvas,a.box);e.target.textContent='ذخیره شد';
+});
+$('#bNext').onclick=()=>{
+  if(!S.cmp||!S.nw)return;
+  const items=[];
+  for(const it of S.items){const c=S.cmp.m[it.id];if(c.status==='missing'||!c.box)continue;items.push({name:it.name,n:Math.max(1,diffOf(it).n),box:c.box})}
+  for(const a of S.cmp.added)items.push({name:a.name,n:a.cnt,box:a.box});
+  if(!items.length)return;
+  S.ref=S.nw;S.nw=null;S.cmp=null;
+  S.items=items.map((x,i)=>({id:i+1,name:x.name,n:x.n,box:x.box,thumb:crop(S.ref.canvas,x.box)}));
+  save();render();window.scrollTo({top:0,behavior:'smooth'});
+};
+(async()=>{renderLib();fillModels(DEF_MODELS);await restore();if(!S.key)$('#setd').open=true;render()})();
+</script>
+</body>
+</html>
